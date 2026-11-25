@@ -1,0 +1,9 @@
+---
+/** Shown on draft pages, which only exist on deploy previews. */
+interface Props { show: boolean }
+const { show } = Astro.props;
+---
+{show && <div class="kit-draft" role="status">Draft. Not live: visible on previews only, until it is signed off.</div>}
+<style>
+  .kit-draft { background: var(--draft-bg, #fff4ce); color: var(--draft-ink, #3d3200); padding: 0.5rem 1rem; font-size: 0.875rem; text-align: center; }
+</style>

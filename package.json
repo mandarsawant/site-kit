@@ -1,0 +1,10 @@
+{
+  "name": "site-kit-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run build -w aeo-site-kit",
+    "test": "npm test -w aeo-site-kit"
+  }
+}

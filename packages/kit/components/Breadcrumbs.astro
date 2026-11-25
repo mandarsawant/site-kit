@@ -1,0 +1,17 @@
+---
+/** Visible breadcrumbs. Pair with the BreadcrumbList node from createGraph().breadcrumbs(). */
+interface Props { items: { name: string; path: string }[] }
+const { items } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class="kit-breadcrumbs">
+  <ol>
+    {items.map((it, i) => (
+      <li>{i === items.length - 1 ? <span aria-current="page">{it.name}</span> : <a href={it.path}>{it.name}</a>}</li>
+    ))}
+  </ol>
+</nav>
+<style>
+  .kit-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; list-style: none; margin: 0; padding: 0; font-size: 0.875rem; color: var(--muted, #5f6368); }
+  .kit-breadcrumbs li + li::before { content: "/"; margin-right: 0.5rem; opacity: 0.6; }
+  .kit-breadcrumbs a { color: inherit; }
+</style>

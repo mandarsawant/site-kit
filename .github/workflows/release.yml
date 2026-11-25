@@ -1,0 +1,30 @@
+name: Release
+
+# Publishes aeo-site-kit to npm when a version tag (v0.2.0, v1.0.0, ...) is pushed.
+# Uses npm trusted publishing: no npm token is stored in GitHub. Set it up once on npmjs.com
+# (package settings, Trusted publisher: this repo and release.yml) after the first manual publish.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Tag matches the package version
+        run: test "v$(node -p "require('./packages/kit/package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm publish -w aeo-site-kit --provenance --access public

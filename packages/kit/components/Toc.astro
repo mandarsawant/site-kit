@@ -1,0 +1,17 @@
+---
+/** "On this page" links from an entry's ## headings. Renders nothing for fewer than two. */
+interface Props { headings: readonly { depth: number; slug: string; text: string }[]; label?: string }
+const { headings, label = "On this page" } = Astro.props;
+const items = headings.filter((h) => h.depth === 2);
+---
+{items.length > 1 && (
+  <nav aria-label={label} class="kit-toc">
+    <p>{label}</p>
+    <ol>{items.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+  </nav>
+)}
+<style>
+  .kit-toc { font-size: 0.9375rem; }
+  .kit-toc p { margin: 0 0 0.5rem; font-weight: 600; }
+  .kit-toc ol { margin: 0; padding-left: 1.25rem; }
+</style>

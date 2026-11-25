@@ -1,0 +1,96 @@
+{
+  "name": "aeo-site-kit",
+  "version": "0.1.0",
+  "description": "SEO and AI-search (AEO) building blocks for Astro sites: content schemas, one JSON-LD graph per page, head tags, sitemap, robots.txt and llms.txt, plus build gates that fail the build on mistakes.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/mandarsawant/site-kit/tree/main/packages/kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mandarsawant/site-kit.git",
+    "directory": "packages/kit"
+  },
+  "bugs": {
+    "url": "https://github.com/mandarsawant/site-kit/issues"
+  },
+  "keywords": [
+    "astro",
+    "astro-integration",
+    "astro-component",
+    "withastro",
+    "seo",
+    "aeo",
+    "json-ld",
+    "llms-txt",
+    "structured-data"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas.d.ts",
+      "default": "./dist/schemas.js"
+    },
+    "./graph": {
+      "types": "./dist/graph.d.ts",
+      "default": "./dist/graph.js"
+    },
+    "./registry": {
+      "types": "./dist/registry.d.ts",
+      "default": "./dist/registry.js"
+    },
+    "./content": {
+      "types": "./dist/content.d.ts",
+      "default": "./dist/content.js"
+    },
+    "./endpoints": {
+      "types": "./dist/endpoints.d.ts",
+      "default": "./dist/endpoints.js"
+    },
+    "./gates": {
+      "types": "./dist/gates/index.d.ts",
+      "default": "./dist/gates/index.js"
+    },
+    "./integration": {
+      "types": "./dist/integration.d.ts",
+      "default": "./dist/integration.js"
+    },
+    "./components/*": "./components/*"
+  },
+  "bin": {
+    "site-gates": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "components",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test",
+    "prepack": "cp ../../CHANGELOG.md ../../LICENSE ."
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  },
+  "dependencies": {
+    "cheerio": "1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "astro": "7.4.13",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

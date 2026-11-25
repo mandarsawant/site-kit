@@ -1,0 +1,22 @@
+---
+/** Questions and answers as plain HTML (no JavaScript). Pair with createGraph().faqPage(). */
+interface Props { items: readonly { q: string; a: string }[]; heading?: string; id?: string }
+const { items, heading = "Questions", id = "faq" } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="kit-faq" aria-labelledby={`${id}-heading`}>
+    <h2 id={`${id}-heading`}>{heading}</h2>
+    {items.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </section>
+)}
+<style>
+  .kit-faq details { border-top: 1px solid var(--line, #e3e3e3); padding: 0.875rem 0; }
+  .kit-faq details:last-child { border-bottom: 1px solid var(--line, #e3e3e3); }
+  .kit-faq summary { cursor: pointer; font-weight: 600; }
+  .kit-faq p { margin: 0.5rem 0 0; }
+</style>

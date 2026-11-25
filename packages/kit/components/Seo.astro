@@ -1,0 +1,74 @@
+---
+/**
+ * Every head tag for one page: title, description, canonical, robots, icons, Open Graph, Twitter,
+ * verification, RSS link, the page's single JSON-LD graph, and Google Analytics 4 (with an
+ * ai_referral event for visits from AI engines). Render it once per page, inside <head>.
+ */
+import { serialize } from "../dist/graph.js";
+
+interface Props {
+  site: {
+    url: string;
+    name: string;
+    ogLocale?: string;
+    favicon?: string;
+    favicon32?: string;
+    appleTouchIcon?: string;
+    defaultOgImage: string;
+    twitterSite?: string;
+  };
+  title: string;
+  description: string;
+  path: string;
+  graph: unknown;
+  noindex?: boolean;
+  /** True on deploy previews: every page gets noindex. */
+  drafts?: boolean;
+  ogType?: "website" | "article";
+  ogImage?: string;
+  rss?: { title: string; href: string };
+  analytics?: { ga4?: string };
+  verification?: { google?: string; bing?: string };
+}
+
+const { site, title, description, path, graph, noindex = false, drafts = false, ogType = "website", ogImage, rss, analytics, verification } = Astro.props;
+const canonical = new URL(path, site.url).href;
+const robots = noindex || drafts ? "noindex, nofollow" : "index, follow, max-image-preview:large";
+const image = new URL(ogImage ?? site.defaultOgImage, site.url).href;
+const ga4 = analytics?.ga4;
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+{!noindex && <link rel="canonical" href={canonical} />}
+<meta name="robots" content={robots} />
+{site.favicon && <link rel="icon" href={site.favicon} type="image/svg+xml" />}
+{site.favicon32 && <link rel="icon" href={site.favicon32} sizes="32x32" type="image/png" />}
+{site.appleTouchIcon && <link rel="apple-touch-icon" href={site.appleTouchIcon} />}
+<meta property="og:site_name" content={site.name} />
+{site.ogLocale && <meta property="og:locale" content={site.ogLocale} />}
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{!noindex && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={image} />
+<meta name="twitter:card" content="summary_large_image" />
+{site.twitterSite && <meta name="twitter:site" content={site.twitterSite} />}
+{verification?.google && <meta name="google-site-verification" content={verification.google} />}
+{verification?.bing && <meta name="msvalidate.01" content={verification.bing} />}
+{rss && <link rel="alternate" type="application/rss+xml" title={rss.title} href={rss.href} />}
+<script type="application/ld+json" is:inline set:html={serialize(graph)} />
+{ga4 && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`}></script>}
+{ga4 && (
+  <script is:inline define:vars={{ id: ga4 }}>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    window.gtag = gtag;
+    gtag("js", new Date());
+    gtag("config", id);
+    var ai = /(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/;
+    try {
+      var host = document.referrer ? new URL(document.referrer).hostname : "";
+      if (ai.test(host)) gtag("event", "ai_referral", { ai_source: host });
+    } catch (e) {}
+  </script>
+)}
