@@ -24,11 +24,11 @@ Then use the scripts in `packages/kit/package.json` to build and test the packag
 ## Releasing
 
 1. Update `CHANGELOG.md`. Every breaking change needs migration steps.
-2. Bump the version in `packages/kit/package.json`.
-3. Publish from `packages/kit/` with `npm publish`.
-4. Tag the release.
+2. Bump the version in `packages/kit/package.json`, commit, and push a matching tag (for example `v0.2.0`).
+3. The Release workflow builds, tests and stages the version on npm. Nothing is public yet.
+4. A maintainer approves it on npmjs.com (account settings, Staged Packages) with 2FA. Only then does it go live.
 
-Sites receive it as a Dependabot pull request.
+The workflow authenticates with npm trusted publishing, so no npm token is stored in GitHub. Sites receive the new version as a Dependabot pull request.
 
 ## License
 

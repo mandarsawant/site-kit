@@ -9,7 +9,7 @@ All notable changes to `aeo-site-kit`. The project follows semantic versioning. 
 
 A version with breaking changes always has migration steps.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-11-25)
 
 First release.
 
