@@ -1,0 +1,60 @@
+---
+/**
+ * A numbered figure: "Figure N", a title, the drawing (the slot) and a caption that names its source and date.
+ * StepPath, Compare and Tiles wrap their drawings in it and pass `alt`: every word the drawing shows, as sentences.
+ * Number figures in reading order, and give each an `id` (kebab-case, first among its props) so
+ * `site-images figures` can make its PNGs.
+ *
+ * With PNGs, the figure shows as a picture (a desktop and a phone image), keeps every word as alt text and as a
+ * visually hidden copy, and keeps the caption as live text. Without them, and in the capture build, it draws as
+ * HTML. Server-rendered, no client JavaScript.
+ */
+import { figureRaster, rasterMode } from "../dist/figures.js";
+
+interface Props {
+  n: number;
+  title: string;
+  caption: string;
+  id?: string;
+  alt?: string;
+}
+const { n, title, caption, id, alt } = Astro.props;
+const base = id ?? `figure-${n}`;
+const headId = `${base}-title`;
+const capId = `${base}-caption`;
+const raster = id && alt ? await figureRaster(id, alt) : null;
+// The capture build reads these to name, caption and check each figure.
+const shot =
+  rasterMode() && id
+    ? { "data-figure-shot": id, "data-figure-n": n, "data-figure-title": title, "data-figure-caption": caption, "data-figure-alt": alt }
+    : {};
+---
+{raster ? (
+  <figure class="kit-fig" id={id} aria-labelledby={capId}>
+    <picture>
+      <source media="(max-width: 560px)" srcset={raster.phone.src} width={raster.phone.width} height={raster.phone.height} type="image/webp" />
+      <img class="kit-fig-img" src={raster.desktop.src} alt={alt} width={raster.desktop.width} height={raster.desktop.height} loading="lazy" decoding="async" />
+    </picture>
+    <p class="kit-fig-sr" aria-hidden="true">{alt}</p>
+    <figcaption id={capId}>{caption}</figcaption>
+  </figure>
+) : (
+  <figure class="kit-fig" id={id} aria-labelledby={headId}>
+    <div class="kit-fig-card" {...shot}>
+      <p class="kit-fig-head" id={headId}><span class="kit-fig-n">Figure {n}</span> {title}</p>
+      <slot />
+    </div>
+    <figcaption id={capId}>{caption}</figcaption>
+  </figure>
+)}
+
+<style>
+  .kit-fig { position: relative; margin: var(--space-6, 2rem) 0; }
+  .kit-fig-card { padding: 1.125rem 1.125rem 0.875rem; border: 1px solid var(--line, #e3e3e3); border-radius: var(--radius, 12px); background: var(--surface, #f6f6f4); color: var(--ink, inherit); }
+  .kit-fig-head { margin: 0 0 0.875rem; font-family: var(--font-display, inherit); font-size: 1.0625rem; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+  .kit-fig-n { display: block; margin-bottom: 0.125rem; font-family: var(--font-sans, inherit); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent, #1f4fd8); }
+  .kit-fig-img { display: block; width: 100%; height: auto; border-radius: var(--radius, 12px); }
+  /* The drawing's words, for readers and crawlers that don't see the image. Screen readers get the alt text. */
+  .kit-fig-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .kit-fig figcaption { margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.5; color: var(--muted, #5f6368); }
+</style>

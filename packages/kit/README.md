@@ -10,6 +10,7 @@ It gives every site the same, current versions of:
 - **A route registry.** It refuses to build a live page without a sign-off, or a page without its title, description and H1.
 - **Generators** for the sitemap, robots.txt (AI crawlers allowed), llms.txt and a site manifest.
 - **Gates.** Checks on the built HTML that fail the build on broken links, missing canonicals, invalid structured data, banned phrases, drafts in production and oversized pages.
+- **The article template.** A short-answer box, "People also ask", FAQs, a pull quote and callouts, plus numbered figures drawn in HTML and served as images, and the `site-images` command that makes the images and each article's share card.
 
 The site keeps everything that belongs to the brand: layouts, styles, content, facts, config. The fastest way to start is the `site-starter` template, which is already wired to this package.
 
@@ -113,8 +114,9 @@ import Seo from "aeo-site-kit/components/Seo.astro";
 | Export | What it is |
 |---|---|
 | `seoFields` | `title` (up to 70 characters, the H1), `seoTitle` (up to 60, optional, the `<title>`), `description` (70 to 160) |
-| `articleFields` | The shared article fields: `seoFields` plus `answer` (80 to 320 characters, the answer-first lead), `publishedAt`, `updatedAt`, `faqs` (up to 8), `draft`, `signoff` |
+| `articleFields` | The shared article fields: `seoFields` plus `answer` (80 to 320 characters, the answer-first lead), `keyTakeaways` (optional, 2 to 5 points of 20 to 220 characters), `peopleAlsoAsk` (optional, 3 to 6 questions of 10 to 120 characters, each ending in "?"), `publishedAt`, `updatedAt`, `faqs` (up to 8), `draft`, `signoff` |
 | `faqItem` | `{ q, a }`, where `q` ends in "?" |
+| `sourceItem` | `{ name, url, note? }`: a page a fact comes from. The note says what it supports and when it was read |
 | `signoff` | `{ by, on }` |
 | `withSignoff(schema, required)` | Adds the rule "a sign-off is required before `draft: false`" when `required` is true |
 
@@ -122,7 +124,7 @@ import Seo from "aeo-site-kit/components/Seo.astro";
 
 - **`createGraph(site)`** takes the site's identity (domain, name, logo and the facts you have) and returns these builders:
   - `organization`, `website`, `webPage`, `breadcrumbs`;
-  - `article`, `faqPage`, `softwareApplication`, `itemList`, `definedTerm`;
+  - `article` (with an optional `image`, the article's share card), `imageObject` (a figure served as an image, part of the page's Article), `faqPage`, `softwareApplication`, `itemList`, `definedTerm`;
   - `aboutPage`, `person`;
   - `graph(...nodes)`.
 - **`graph()`** always puts Organization and WebSite first, so every page carries exactly one of each.
@@ -158,6 +160,28 @@ Page entry fields:
 | `byNewest` | A sort comparator, newest first |
 | `entryDate(entry)` | The date that counts for an entry: updated, otherwise published |
 
+### `aeo-site-kit/article`
+
+Plain helpers for the article template. The components use them, and so can a site's own code.
+
+| Export | What it does |
+|---|---|
+| `faqId(q)` | The id `Faq.astro` gives a question: "faq-" and the question's slug |
+| `peopleAlsoAskLinks(questions, faqs, headings, shortAnswerId?)` | Each question with a link to its answer: the FAQ with the same words, else the `##` heading with the same words. The first question links to the short-answer box when nothing else matches |
+| `figureHash(alt)` | A 12-character hash of a figure's words: what its PNG was made from |
+| `figureIdsIn(body)` | The figure ids in an entry's body (each figure takes `id` as its first prop) |
+| `stepPathAlt`, `compareAlt`, `tilesAlt` | Every word a figure shows, as sentences: its alt text and hidden text copy |
+
+### `aeo-site-kit/figures`
+
+Runs inside Astro only (it uses `astro:assets` and Vite's `import.meta.glob`), so it is not exported from the package root. It reads the site's `src/assets/figures/`, which `site-images figures` writes.
+
+| Export | What it does |
+|---|---|
+| `figureRaster(id, alt)` | A figure's desktop and phone images as WebP, or `null` when it should draw as HTML (no PNGs yet, or the capture build). When a figure's words no longer match its PNG, a production build fails |
+| `figureImages(body)` | Each figure in an entry's body that has a PNG, ready for `imageObject()` |
+| `rasterMode()` | True in the capture build |
+
 ### `aeo-site-kit/endpoints`
 
 | Export | What it does |
@@ -177,6 +201,17 @@ Page entry fields:
 | `Faq.astro` | FAQs as `details` and `summary`, with no JavaScript |
 | `Toc.astro` | A table of contents from a page's headings |
 | `DraftBanner.astro` | A visible banner on drafts (only seen on previews) |
+| `ShortAnswer.astro` | The short-answer box under an article's H1: the first `peopleAlsoAsk` question, the `answer` and the key takeaways |
+| `PeopleAlsoAsk.astro` | The questions near the end of an article, each linked to its answer on the page |
+| `Figure.astro` | A numbered figure with a title and a caption. Shows its PNGs when they exist, with every word kept as alt text and a visually hidden copy; draws as HTML before that |
+| `StepPath.astro` | A figure: numbered steps, with an optional result |
+| `Compare.astro` | A figure: two things side by side |
+| `Tiles.astro` | A figure: a small grid of tiles |
+| `PullQuote.astro` | One line that states the article's main point, set large |
+| `Callout.astro` | A note or a warning set apart from the text |
+| `Screenshot.astro` | A real screen, served as WebP, with a caption |
+
+`Faq.astro` gives every question an id (`faqId()`), so other links can point at its answer. Its `layout` is `"details"` (each answer folded under its question, the default) or `"list"` (every answer open, as the article template uses it).
 
 **What `Seo.astro` writes:**
 - title and description;
@@ -205,7 +240,39 @@ Page entry fields:
 | `analytics` | `{ ga4? }`, optional | Google Analytics 4, plus the `ai_referral` event. Nothing renders without an ID |
 | `verification` | `{ google?, bing? }`, optional | Search Console and Bing verification metas |
 
-The components carry minimal, neutral styles. Restyle them through your own CSS, or wrap them in your own component.
+The components carry minimal, neutral styles that read the site's tokens when they exist (`--bg`, `--surface`, `--ink`, `--muted`, `--line`, `--accent`, `--warning`, `--radius`, `--font-sans`, `--font-display`), with fallbacks. Restyle them through your own CSS, or wrap them in your own component.
+
+**Using the article components in `.mdx`.** Pass them to the entry's `<Content />`, so entries use them without imports:
+
+```astro
+<Content components={{ StepPath, Compare, Tiles, PullQuote, Callout, Screenshot }} />
+```
+
+A figure in an entry, with its `id` first:
+
+```mdx
+<StepPath
+  id="setup-steps"
+  n={1}
+  title="Setting it up"
+  steps={[{ label: "Open settings" }, { label: "Paste the address", note: "The field is called URL" }]}
+  outcome="Connected"
+  caption="From the product's setup page, read 4 Dec 2026."
+/>
+```
+
+## Figures and share cards: `site-images`
+
+Two commands, run from the site's root after a content change. Commit what they write. They need `@playwright/test` and `sharp` installed in the site, and Chrome (`CHROME_PATH`, Google Chrome on macOS, or Playwright's Chromium).
+
+| Command | What it does |
+|---|---|
+| `site-images figures` | Builds the site with drafts and every figure drawn as HTML, then captures each figure with an `id` at 2x in a 1280 px window and in a 390 px phone window. Writes `src/assets/figures/<id>.png`, `<id>-phone.png` and `figures.json` (the hash the build checks, plus the number, title, caption and words that go into the ImageObject). It redraws only figures whose words changed, warns about any PNG over 200 KB, and deletes PNGs whose figure is gone. `--all` redraws every figure, for example after a style change |
+| `site-images og` | Builds the site with drafts, then draws a 1200 by 630 share card for every article (`kind: "article"` in the site manifest) at `public/og/<hub>/<slug>.jpg`. The card is drawn inside the article's own page, so it takes the site's colours and fonts. It shows the brand (`og:site_name`), the hub's name, the H1 and the site's address, and no date, because shared cards are cached. It deletes cards whose article is gone |
+
+Both take `--dark` to capture with the dark colour scheme. Run the site's build afterwards: `dist/` still holds the capture build.
+
+**In the article layout**, pass the card to `Seo` as `ogImage` and to `article()` as `image` when `public/og/<hub>/<slug>.jpg` exists, and add `figureImages(entry.body)` to the page's graph as `imageObject()` nodes.
 
 ## Gates
 

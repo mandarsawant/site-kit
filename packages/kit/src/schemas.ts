@@ -5,6 +5,9 @@ export const signoff = z.object({ by: z.string().min(2), on: z.coerce.date() });
 
 export const faqItem = z.object({ q: z.string().trim().endsWith("?"), a: z.string().min(40).max(500) });
 
+/** A page a fact comes from. `note` says what it supports and when it was read, for example "read 4 Dec 2026". */
+export const sourceItem = z.object({ name: z.string().min(2), url: z.url(), note: z.string().optional() });
+
 /** The SEO fields every page carries. `title` is the H1; `seoTitle` is the <title> when it differs. */
 export const seoFields = {
   title: z.string().max(70),
@@ -16,6 +19,13 @@ export const seoFields = {
 export const articleFields = z.object({
   ...seoFields,
   answer: z.string().min(80).max(320),
+  /** The "Key takeaways" in the short-answer box: 2 to 5 plain points. */
+  keyTakeaways: z.array(z.string().min(20).max(220)).min(2).max(5).optional(),
+  /**
+   * Questions people type into search and AI apps, in their words. The first heads the short-answer box, which
+   * `answer` answers; all of them form the "People also ask" list, each linked to the FAQ or heading with its words.
+   */
+  peopleAlsoAsk: z.array(z.string().trim().min(10).max(120).endsWith("?")).min(3).max(6).optional(),
   publishedAt: z.coerce.date(),
   updatedAt: z.coerce.date().optional(),
   faqs: z.array(faqItem).max(8).default([]),

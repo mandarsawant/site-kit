@@ -1,0 +1,44 @@
+---
+/**
+ * Steps as a numbered path: each step a short label with an optional note, joined by a line, with an optional
+ * result at the end. Vertical at every width, so it reads the same at 320 px. Use it to sum up a setup flow next
+ * to the full written steps.
+ * Usage in .mdx: <StepPath id="guide-setup-steps" n={1} title="..." steps={[{ label: "...", note: "..." }]} outcome="..." caption="..." />
+ */
+import Figure from "./Figure.astro";
+import { stepPathAlt, type Step } from "../dist/article.js";
+
+interface Props {
+  n: number;
+  title: string;
+  caption: string;
+  id?: string;
+  steps: Step[];
+  outcome?: string;
+}
+const { n, title, caption, id, steps, outcome } = Astro.props;
+const alt = stepPathAlt({ n, title, steps, outcome });
+---
+<Figure n={n} title={title} caption={caption} id={id} alt={alt}>
+  <ol class="kit-steps">
+    {steps.map((s, i) => (
+      <li class="kit-step">
+        <span class="kit-step-num" aria-hidden="true">{i + 1}</span>
+        <span class="kit-step-txt"><span class="kit-step-label">{s.label}</span>{s.note && <span class="kit-step-note">{s.note}</span>}</span>
+      </li>
+    ))}
+  </ol>
+  {outcome && <p class="kit-step-outcome"><span class="kit-step-result">Result</span> {outcome}</p>}
+</Figure>
+
+<style>
+  .kit-steps { list-style: none; margin: 0; padding: 0; }
+  .kit-step { position: relative; display: flex; gap: 0.75rem; padding-bottom: 0.875rem; }
+  .kit-step:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 1px; background: var(--line, #e3e3e3); }
+  .kit-step-num { flex: none; display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid var(--line, #e3e3e3); border-radius: 50%; background: var(--bg, #fff); font-size: 0.8125rem; font-weight: 600; line-height: 1; }
+  .kit-step-txt { display: flex; flex-direction: column; gap: 0.125rem; padding-top: 0.1875rem; min-width: 0; }
+  .kit-step-label { font-weight: 600; line-height: 1.45; }
+  .kit-step-note { font-size: 0.9375rem; line-height: 1.5; color: var(--muted, #5f6368); overflow-wrap: anywhere; }
+  .kit-step-outcome { margin: 0.125rem 0 0; padding: 0.625rem 0.875rem; border: 1px solid var(--line, #e3e3e3); border-radius: var(--radius, 12px); background: var(--bg, #fff); font-size: 0.9375rem; line-height: 1.5; }
+  .kit-step-result { margin-right: 0.375rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent, #1f4fd8); }
+</style>

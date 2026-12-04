@@ -1,0 +1,41 @@
+---
+/**
+ * Two things side by side: two sources that disagree, two plans, two paths. Each side has a title, an optional
+ * note (such as a source and its date) and a list of points. Two columns from 560 px; stacked below that.
+ * Usage in .mdx: <Compare id="guide-two-plans" n={2} title="..." left={{ title: "...", note: "...", items: ["..."] }} right={{ ... }} caption="..." />
+ */
+import Figure from "./Figure.astro";
+import { compareAlt, type Side } from "../dist/article.js";
+
+interface Props {
+  n: number;
+  title: string;
+  caption: string;
+  id?: string;
+  left: Side;
+  right: Side;
+}
+const { n, title, caption, id, left, right } = Astro.props;
+const alt = compareAlt({ n, title, left, right });
+---
+<Figure n={n} title={title} caption={caption} id={id} alt={alt}>
+  <div class="kit-cmp">
+    {[left, right].map((s) => (
+      <section class="kit-cmp-side">
+        <p class="kit-cmp-title">{s.title}</p>
+        {s.note && <p class="kit-cmp-note">{s.note}</p>}
+        <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
+      </section>
+    ))}
+  </div>
+</Figure>
+
+<style>
+  .kit-cmp { display: grid; gap: 0.75rem; }
+  @media (min-width: 560px) { .kit-cmp { grid-template-columns: 1fr 1fr; } }
+  .kit-cmp-side { min-width: 0; padding: 0.875rem 1rem; border: 1px solid var(--line, #e3e3e3); border-radius: var(--radius, 12px); background: var(--bg, #fff); }
+  .kit-cmp-title { margin: 0; font-weight: 600; line-height: 1.4; }
+  .kit-cmp-note { margin: 0.125rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--muted, #5f6368); }
+  .kit-cmp-side ul { margin: 0.625rem 0 0; padding-left: 1.125rem; font-size: 0.9375rem; line-height: 1.55; }
+  .kit-cmp-side li + li { margin-top: 0.25rem; }
+</style>

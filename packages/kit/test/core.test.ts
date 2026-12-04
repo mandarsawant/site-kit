@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "astro/zod";
-import { articleFields, withSignoff } from "../src/schemas.js";
+import { articleFields, sourceItem, withSignoff } from "../src/schemas.js";
 import { createGraph, serialize } from "../src/graph.js";
 import { defineRegistry } from "../src/registry.js";
 import { llmsTxt, robotsTxt, sitemapXml } from "../src/endpoints.js";
@@ -26,6 +26,17 @@ describe("schemas", () => {
     expect(articleFields.safeParse({ ...entry, draft: true, description: "short" }).success).toBe(false);
     expect(articleFields.safeParse({ ...entry, draft: true, seoTitle: "x".repeat(61) }).success).toBe(false);
   });
+  it("takes 2 to 5 key takeaways and 3 to 6 people-also-ask questions", () => {
+    const ok = { ...entry, draft: true, keyTakeaways: ["A first point that is long enough.", "A second point that is long enough."], peopleAlsoAsk: ["What is the first question?", "What is the second one?", "And a third question?"] };
+    expect(articleFields.safeParse(ok).success).toBe(true);
+    expect(articleFields.safeParse({ ...ok, keyTakeaways: ["Only one point, long enough."] }).success).toBe(false);
+    expect(articleFields.safeParse({ ...ok, peopleAlsoAsk: ["Not a question at all here", "What is the second one?", "And a third question?"] }).success).toBe(false);
+    expect(articleFields.safeParse({ ...ok, peopleAlsoAsk: ok.peopleAlsoAsk.slice(0, 2) }).success).toBe(false);
+  });
+  it("takes sources with an optional note", () => {
+    expect(sourceItem.safeParse({ name: "Docs", url: "https://example.com/docs", note: "read 4 Dec 2026" }).success).toBe(true);
+    expect(sourceItem.safeParse({ name: "Docs", url: "not a url" }).success).toBe(false);
+  });
   it("extends cleanly", () => {
     const s = withSignoff(articleFields.extend({ group: z.enum(["a", "b"]) }));
     expect(s.safeParse({ ...entry, draft: true, group: "a" }).success).toBe(true);
@@ -42,6 +53,13 @@ describe("graph", () => {
   it("builds clean page URLs", () => {
     expect(g.pageUrl("/")).toBe("https://example.com/");
     expect(g.pageUrl("/guides")).toBe("https://example.com/guides");
+  });
+  it("adds a share card to an article, and an ImageObject that belongs to it", () => {
+    const a = g.article({ path: "/guides/x", headline: "X", description: "d", published: new Date("2026-11-01"), image: "/og/guides/x.jpg" });
+    expect(a.image).toBe("https://example.com/og/guides/x.jpg");
+    expect(g.article({ path: "/guides/x", headline: "X", description: "d", published: new Date("2026-11-01") })).not.toHaveProperty("image");
+    const img = g.imageObject({ path: "/guides/x", id: "x-steps", url: "/_astro/x.webp", width: 1300, height: 800, caption: "c", description: "Figure 1: Steps." });
+    expect(img).toMatchObject({ "@type": "ImageObject", "@id": "https://example.com/guides/x#x-steps", contentUrl: "https://example.com/_astro/x.webp", isPartOf: { "@id": "https://example.com/guides/x#article" } });
   });
   it("escapes < when serializing", () => {
     expect(serialize({ a: "</script>" })).not.toContain("</script>");

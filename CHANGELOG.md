@@ -9,6 +9,42 @@ All notable changes to `aeo-site-kit`. The project follows semantic versioning. 
 
 A version with breaking changes always has migration steps.
 
+## 0.2.0 (2026-12-04)
+
+The article template: the parts of a long article that readers skim and AI engines quote, taken from a guide that passed two content reviews. Everything is new and optional, so no site has to change.
+
+### Added
+
+- **`aeo-site-kit/schemas`:**
+  - `articleFields` takes two optional fields: `keyTakeaways` (2 to 5 points of 20 to 220 characters) and `peopleAlsoAsk` (3 to 6 questions of 10 to 120 characters, each ending in "?");
+  - `sourceItem`: `{ name, url, note? }`, where the note says what the source supports and when it was read.
+- **`aeo-site-kit/graph`:** `imageObject()` for a figure served as an image, and an optional `image` on `article()` for the article's share card.
+- **`aeo-site-kit/article`:** `faqId`, `peopleAlsoAskLinks`, `figureHash`, `figureIdsIn`, and the alt-text builders `stepPathAlt`, `compareAlt` and `tilesAlt`.
+- **`aeo-site-kit/figures`** (inside Astro only): `figureRaster`, `figureImages` and `rasterMode`. They read the site's `src/assets/figures/`.
+- **Components:**
+  - `ShortAnswer.astro`: the first "people also ask" question, the answer and the key takeaways, in one box under the H1;
+  - `PeopleAlsoAsk.astro`: the questions near the end, each linked to the FAQ or heading that answers it;
+  - `Figure.astro`, with `StepPath.astro`, `Compare.astro` and `Tiles.astro`: numbered figures, drawn in HTML and served as PNGs, with every word kept as alt text and a hidden text copy;
+  - `PullQuote.astro`, `Callout.astro` and `Screenshot.astro`.
+- **`Faq.astro`:** an id on every question, and `layout="list"`, which shows every answer open. The default layout is unchanged.
+- **The `site-images` command,** which needs `@playwright/test` and `sharp` in the site (now optional peer dependencies):
+  - `site-images figures` captures each figure at 2x for desktop and phone into `src/assets/figures/`. It redraws only figures whose words changed; `--all` redraws every one.
+  - `site-images og` draws a 1200 by 630 share card for every article at `public/og/<hub>/<slug>.jpg`, in the site's own colours and fonts.
+
+### Breaking
+
+None.
+
+### Migration
+
+None required. To use the article template in a site made from the starter, bring these over from the starter repo:
+
+1. **Collections:** give guides `checkedOn` (optional) and `sources` (`sourceItem`), and add `keyTakeaways` and `peopleAlsoAsk` to the entry type in `src/lib/content.ts`.
+2. **The entry route** (`src/pages/[hub]/[slug].astro`): pass `StepPath`, `Compare`, `Tiles`, `PullQuote`, `Callout`, `Screenshot` and the site's `Fact` to `<Content components={...} />`.
+3. **The article layout:** render `ShortAnswer` under the H1, then `PeopleAlsoAsk`, `Faq layout="list"` and the sources with their notes after the body. Add an `imageObject()` for each of `figureImages(entry.body)`, and pass the share card to `Seo` (as `ogImage`, through the base layout) and to `article()` (as `image`).
+4. **`package.json`:** add the scripts `"figures": "site-images figures"` and `"og": "site-images og"`.
+5. **Rules and commands:** copy the guide template sections of `.claude/rules/` and `.claude/commands/new-article.md`. Then run `npm run figures`, `npm run og` and both builds.
+
 ## 0.1.0 (2026-11-25)
 
 First release.
