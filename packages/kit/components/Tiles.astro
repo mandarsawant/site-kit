@@ -1,0 +1,36 @@
+---
+/**
+ * A small grid of tiles, each a short title and a line or two of text: who sees what, which tool does what.
+ * As many columns as fit, at least 180 px each, so one column at 320 px.
+ * Usage in .mdx: <Tiles id="guide-who-sees-what" n={3} title="..." tiles={[{ title: "...", text: "..." }]} caption="..." />
+ */
+import Figure from "./Figure.astro";
+import { tilesAlt, type Tile } from "../dist/article.js";
+
+interface Props {
+  n: number;
+  title: string;
+  caption: string;
+  id?: string;
+  tiles: Tile[];
+}
+const { n, title, caption, id, tiles } = Astro.props;
+const alt = tilesAlt({ n, title, tiles });
+---
+<Figure n={n} title={title} caption={caption} id={id} alt={alt}>
+  <ul class="kit-tiles">
+    {tiles.map((t) => (
+      <li class="kit-tile">
+        <span class="kit-tile-title">{t.title}</span>
+        <span class="kit-tile-text">{t.text}</span>
+      </li>
+    ))}
+  </ul>
+</Figure>
+
+<style>
+  .kit-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.625rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .kit-tile { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; padding: 0.875rem 1rem; border: 1px solid var(--line, #e3e3e3); border-radius: var(--radius, 12px); background: var(--bg, #fff); }
+  .kit-tile-title { font-weight: 600; line-height: 1.4; }
+  .kit-tile-text { font-size: 0.9375rem; line-height: 1.5; color: var(--muted, #5f6368); }
+</style>

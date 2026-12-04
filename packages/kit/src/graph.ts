@@ -68,6 +68,8 @@ export function createGraph(site: GraphSite) {
     path: string; headline: string; description: string; published: Date; modified?: Date;
     author?: { name: string; type: "Person" | "Organization"; url?: string };
     type?: "Article" | "BlogPosting";
+    /** The article's share card (a path or URL). Search engines use it as the article's image. */
+    image?: string;
   }): Node => ({
     "@type": p.type ?? "Article",
     "@id": `${pageUrl(p.path)}#article`,
@@ -80,7 +82,23 @@ export function createGraph(site: GraphSite) {
       : { "@id": ORG },
     publisher: { "@id": ORG },
     mainEntityOfPage: { "@id": `${pageUrl(p.path)}#webpage` },
+    ...(p.image ? { image: abs(p.image) } : {}),
     inLanguage: site.lang,
+  });
+
+  /** A figure served as an image (aeo-site-kit/figures): its caption, and every word it shows as `description`. */
+  const imageObject = (p: {
+    path: string; id: string; url: string; width: number; height: number; caption: string; description: string;
+  }): Node => ({
+    "@type": "ImageObject",
+    "@id": `${pageUrl(p.path)}#${p.id}`,
+    contentUrl: abs(p.url),
+    url: abs(p.url),
+    width: p.width,
+    height: p.height,
+    caption: p.caption,
+    description: p.description,
+    isPartOf: { "@id": `${pageUrl(p.path)}#article` },
   });
 
   const faqPage = (path: string, items: readonly { q: string; a: string }[]): Node => ({
@@ -128,7 +146,7 @@ export function createGraph(site: GraphSite) {
 
   return {
     ids: { organization: ORG, website: WEBSITE },
-    pageUrl, organization, website, webPage, breadcrumbs, article, faqPage, softwareApplication,
+    pageUrl, organization, website, webPage, breadcrumbs, article, imageObject, faqPage, softwareApplication,
     itemList, definedTerm, person, graph,
   };
 }

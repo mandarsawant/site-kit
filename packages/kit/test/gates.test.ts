@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runGates } from "../src/gates/index.js";
-import { baseSite, writeSite } from "./helpers.js";
+import { SITE, baseSite, writeSite } from "./helpers.js";
 
 const run = (site: ReturnType<typeof writeSite>, extra = {}) => runGates(site.dist, { root: site.root, ...extra });
 const gates = (r: ReturnType<typeof runGates>) => r.errors.map((e) => `${e.gate}:${e.path ?? ""}`);
@@ -77,6 +77,15 @@ describe("gates", () => {
   it("keeps drafts out of the sitemap, even on previews", () => {
     const site = writeSite(baseSite(), { showDrafts: true, sitemapPaths: ["/", "/guides"], manifestEdit: (m) => { m.pages[2]!.draft = true; } });
     expect(run(site).errors.filter((e) => e.gate === "sitemap")).toEqual([]);
+  });
+
+  it("accepts an ImageObject that points at the page's Article (schema)", () => {
+    const pages = baseSite();
+    pages[2]!.nodes = [
+      ...pages[2]!.nodes!,
+      { "@type": "ImageObject", "@id": `${SITE}/guides/hello#hello-steps`, contentUrl: `${SITE}/og/default.png`, isPartOf: { "@id": `${SITE}/guides/hello#article` } },
+    ];
+    expect(run(writeSite(pages)).errors).toEqual([]);
   });
 
   it("accepts schema.org subtypes (BlogPosting for Article)", () => {

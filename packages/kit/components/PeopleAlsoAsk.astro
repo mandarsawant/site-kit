@@ -1,0 +1,31 @@
+---
+/**
+ * "People also ask": the questions people type, near the end of an article, each linked to its answer on the
+ * page (the FAQ with the same words, else the `##` heading with the same words). Render the FAQs with the kit's
+ * Faq component, whose question ids these links use. Pass `shortAnswerId` (ShortAnswer's id, "short-answer" by
+ * default) when the page has the short-answer box, so the first question links to it.
+ */
+import { peopleAlsoAskLinks, type HeadingRef } from "../dist/article.js";
+
+interface Props {
+  questions: readonly string[];
+  faqs?: readonly { q: string }[];
+  headings?: readonly HeadingRef[];
+  heading?: string;
+  id?: string;
+  shortAnswerId?: string;
+}
+const { questions, faqs = [], headings = [], heading = "People also ask", id = "people-also-ask", shortAnswerId } = Astro.props;
+const items = peopleAlsoAskLinks(questions, faqs, headings, shortAnswerId);
+---
+{items.length > 0 && (
+  <section class="kit-paa" aria-labelledby={id}>
+    <h2 id={id}>{heading}</h2>
+    <ul>{items.map((i) => <li>{i.href ? <a href={i.href}>{i.q}</a> : i.q}</li>)}</ul>
+  </section>
+)}
+
+<style>
+  .kit-paa ul { padding-left: 1.25rem; }
+  .kit-paa li + li { margin-top: 0.375rem; }
+</style>

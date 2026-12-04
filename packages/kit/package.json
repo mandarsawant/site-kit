@@ -1,7 +1,7 @@
 {
   "name": "aeo-site-kit",
-  "version": "0.1.0",
-  "description": "SEO and AI-search (AEO) building blocks for Astro sites: content schemas, one JSON-LD graph per page, head tags, sitemap, robots.txt and llms.txt, plus build gates that fail the build on mistakes.",
+  "version": "0.2.0",
+  "description": "SEO and AI-search (AEO) building blocks for Astro sites: content schemas, one JSON-LD graph per page, head tags, sitemap, robots.txt and llms.txt, article components with figures served as images, plus build gates that fail the build on mistakes.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/mandarsawant/site-kit/tree/main/packages/kit#readme",
@@ -45,6 +45,14 @@
       "types": "./dist/content.d.ts",
       "default": "./dist/content.js"
     },
+    "./article": {
+      "types": "./dist/article.d.ts",
+      "default": "./dist/article.js"
+    },
+    "./figures": {
+      "types": "./dist/figures.d.ts",
+      "default": "./dist/figures.js"
+    },
     "./endpoints": {
       "types": "./dist/endpoints.d.ts",
       "default": "./dist/endpoints.js"
@@ -60,7 +68,8 @@
     "./components/*": "./components/*"
   },
   "bin": {
-    "site-gates": "dist/cli.js"
+    "site-gates": "dist/cli.js",
+    "site-images": "dist/images/cli.js"
   },
   "files": [
     "dist",
@@ -76,13 +85,23 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "build": "rm -rf dist && tsc -p tsconfig.json && chmod +x dist/cli.js dist/images/cli.js",
     "test": "vitest run",
     "prepublishOnly": "npm run build && npm test",
     "prepack": "cp ../../CHANGELOG.md ../../LICENSE ."
   },
   "peerDependencies": {
-    "astro": "^7.0.0"
+    "@playwright/test": ">=1.40.0",
+    "astro": "^7.0.0",
+    "sharp": ">=0.33.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
   },
   "dependencies": {
     "cheerio": "1.2.0"

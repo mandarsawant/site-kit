@@ -1,0 +1,26 @@
+---
+/**
+ * A note or a warning set apart from the text, for the line a reader must not miss. One or two per article.
+ * A full, subtle border and a coloured label (never a coloured side border). Set --warning to colour warnings.
+ * Usage in .mdx: <Callout type="warning" title="Check before you publish">...</Callout>
+ */
+interface Props {
+  type?: "note" | "warning";
+  title?: string;
+}
+const { type = "note", title } = Astro.props;
+const label = title ?? (type === "warning" ? "Warning" : "Note");
+---
+<aside class:list={["kit-callout", `kit-callout-${type}`]} aria-label={label}>
+  <p class="kit-callout-title">{label}</p>
+  <div class="kit-callout-body"><slot /></div>
+</aside>
+
+<style>
+  .kit-callout { margin: 1.5rem 0; padding: 0.875rem 1.125rem; border: 1px solid var(--line, #e3e3e3); border-radius: var(--radius, 12px); background: var(--surface, #f6f6f4); }
+  .kit-callout-title { margin: 0 0 0.25rem; font-family: var(--font-sans, inherit); font-size: 0.8125rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent, #1f4fd8); }
+  .kit-callout-warning .kit-callout-title { color: var(--warning, var(--ink, #1b1c1e)); }
+  .kit-callout-body { line-height: 1.6; }
+  .kit-callout-body :global(p) { margin: 0; }
+  .kit-callout-body :global(p + p) { margin-top: 0.5rem; }
+</style>
