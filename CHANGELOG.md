@@ -9,6 +9,16 @@ All notable changes to `aeo-site-kit`. The project follows semantic versioning. 
 
 A version with breaking changes always has migration steps.
 
+## 0.3.0 (2026-12-10)
+
+Dates on every page that has them. Pages with no Article node (glossary, answers, use cases, works with) can now say when they were published and last updated, as articles already do. Nothing breaks, so no site has to change.
+
+### Added
+
+- **`aeo-site-kit/graph`:** `webPage()` takes optional `published` and `modified` dates and writes `datePublished` and `dateModified` the way `article()` does: with no modified date, `dateModified` is `datePublished`. Article output is unchanged.
+
+To date a site's other pages, pass `published` and `modified` to `g.webPage()` for entries that aren't articles. site-starter does this in `src/layouts/Article.astro`.
+
 ## 0.2.0 (2026-12-04)
 
 The article template: the parts of a long article that readers skim and AI engines quote, taken from a guide that passed two content reviews. Everything is new and optional, so no site has to change.
