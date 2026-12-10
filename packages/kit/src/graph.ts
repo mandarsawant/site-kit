@@ -20,6 +20,11 @@ export function createGraph(site: GraphSite) {
   const pageUrl = (path: string) => (path === "/" ? `${base}/` : `${base}${path}`);
   const ORG = `${base}/#organization`;
   const WEBSITE = `${base}/#website`;
+  /** datePublished and dateModified, the same on every dated node: with no modified date, dateModified is datePublished. */
+  const dates = (published: Date, modified?: Date) => ({
+    datePublished: published.toISOString(),
+    dateModified: (modified ?? published).toISOString(),
+  });
 
   const organization = (): Node => ({
     "@type": "Organization",
@@ -46,7 +51,11 @@ export function createGraph(site: GraphSite) {
     inLanguage: site.lang,
   });
 
-  const webPage = (p: { path: string; name: string; description: string; type?: string; crumbs?: boolean }): Node => ({
+  const webPage = (p: {
+    path: string; name: string; description: string; type?: string; crumbs?: boolean;
+    /** For a page with no Article node to carry its dates: datePublished and dateModified, written as article() writes them. */
+    published?: Date; modified?: Date;
+  }): Node => ({
     "@type": p.type ?? "WebPage",
     "@id": `${pageUrl(p.path)}#webpage`,
     url: pageUrl(p.path),
@@ -56,6 +65,7 @@ export function createGraph(site: GraphSite) {
     about: { "@id": ORG },
     inLanguage: site.lang,
     ...(p.crumbs ? { breadcrumb: { "@id": `${pageUrl(p.path)}#breadcrumb` } } : {}),
+    ...(p.published ? dates(p.published, p.modified) : {}),
   });
 
   const breadcrumbs = (path: string, trail: { name: string; path: string }[]): Node => ({
@@ -75,8 +85,7 @@ export function createGraph(site: GraphSite) {
     "@id": `${pageUrl(p.path)}#article`,
     headline: p.headline,
     description: p.description,
-    datePublished: p.published.toISOString(),
-    dateModified: (p.modified ?? p.published).toISOString(),
+    ...dates(p.published, p.modified),
     author: p.author
       ? { "@type": p.author.type, name: p.author.name, ...(p.author.url ? { url: p.author.url } : {}) }
       : { "@id": ORG },

@@ -123,7 +123,7 @@ import Seo from "aeo-site-kit/components/Seo.astro";
 ### `aeo-site-kit/graph`
 
 - **`createGraph(site)`** takes the site's identity (domain, name, logo and the facts you have) and returns these builders:
-  - `organization`, `website`, `webPage`, `breadcrumbs`;
+  - `organization`, `website`, `webPage` (with optional `published` and `modified` dates, for a page with no Article node to carry them), `breadcrumbs`;
   - `article` (with an optional `image`, the article's share card), `imageObject` (a figure served as an image, part of the page's Article), `faqPage`, `softwareApplication`, `itemList`, `definedTerm`;
   - `aboutPage`, `person`;
   - `graph(...nodes)`.
