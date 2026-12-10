@@ -1,6 +1,6 @@
 {
   "name": "aeo-site-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "SEO and AI-search (AEO) building blocks for Astro sites: content schemas, one JSON-LD graph per page, head tags, sitemap, robots.txt and llms.txt, article components with figures served as images, plus build gates that fail the build on mistakes.",
   "type": "module",
   "license": "MIT",
