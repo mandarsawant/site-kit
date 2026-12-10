@@ -61,6 +61,18 @@ describe("graph", () => {
     const img = g.imageObject({ path: "/guides/x", id: "x-steps", url: "/_astro/x.webp", width: 1300, height: 800, caption: "c", description: "Figure 1: Steps." });
     expect(img).toMatchObject({ "@type": "ImageObject", "@id": "https://example.com/guides/x#x-steps", contentUrl: "https://example.com/_astro/x.webp", isPartOf: { "@id": "https://example.com/guides/x#article" } });
   });
+  it("dates a WebPage as it dates an Article, and only when given a published date", () => {
+    const published = new Date("2026-11-01");
+    const modified = new Date("2026-11-20");
+    const page = g.webPage({ path: "/glossary/x", name: "X", description: "d", published, modified });
+    expect(page).toMatchObject({ datePublished: "2026-11-01T00:00:00.000Z", dateModified: "2026-11-20T00:00:00.000Z" });
+    const a = g.article({ path: "/guides/x", headline: "X", description: "d", published, modified });
+    expect([a.datePublished, a.dateModified]).toEqual([page.datePublished, page.dateModified]);
+    expect(g.webPage({ path: "/glossary/x", name: "X", description: "d", published })).toMatchObject({ dateModified: "2026-11-01T00:00:00.000Z" });
+    const plain = g.webPage({ path: "/x", name: "X", description: "d" });
+    expect(plain).not.toHaveProperty("datePublished");
+    expect(plain).not.toHaveProperty("dateModified");
+  });
   it("escapes < when serializing", () => {
     expect(serialize({ a: "</script>" })).not.toContain("</script>");
   });
